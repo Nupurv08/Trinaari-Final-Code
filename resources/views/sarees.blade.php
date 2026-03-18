@@ -28,25 +28,31 @@
         .img-box { position: relative; height: 450px; overflow: hidden; background: #f9f9f9; }
         .img-box img { width: 100%; height: 100%; object-fit: cover; }
         
-        .wish-icon { position: absolute; top: 15px; right: 15px; font-size: 1.5rem; color: #fff; cursor: pointer; text-shadow: 0 0 5px rgba(0,0,0,0.3); z-index: 5; }
-        
+        .wish-link { position: absolute; top: 15px; right: 15px; font-size: 1.5rem; text-shadow: 0 0 5px rgba(0,0,0,0.3); z-index: 5; text-decoration: none;}
+        .wish-link, .wish-link:hover, .wish-link:visited { color: #fff; }
+
         .product-meta { padding: 25px 15px; text-align: center; }
         .category { color: #888; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 8px; }
         .product-meta h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: #333; margin-bottom: 10px; height: 3.2em; overflow: hidden; }
         .price { color: #C5A059; font-weight: 600; font-size: 1.1rem; }
         
-        .add-bag-btn { 
-            margin-top: 20px; width: 100%; padding: 12px; 
-            background: #073327; color: #fff; border: none; 
-            letter-spacing: 2px; cursor: pointer; transition: 0.3s; 
+        .add-to-cart-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px 0;
+            background: #073327;
+            color: #fff;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
         }
-        .add-bag-btn:hover { background: #C5A059; }
-
-        #toast { 
-            position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); 
-            background: #073327; color: white; padding: 15px 30px; 
-            border-radius: 50px; transition: 0.5s; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.2); 
-        }
+        .add-to-cart-link:hover { background: #C5A059; color: #fff; }
     </style>
 </head>
 <body>
@@ -64,25 +70,35 @@
             
             @forelse($sarees as $saree)
                 @php 
-                    // Aapke Screenshot ke hisaab se column mapping
-                    $name = $saree->{'COL 2'} ?? 'Handcrafted Saree';
-                    $price = $saree->{'COL 4'} ?? 'Price on Request';
-                    $image = $saree->{'COL 6'} ?? '2slide.webp'; 
-                    $category = $saree->{'COL 11'} ?? 'Heritage Silk';
+                    $name = $saree->{'COL 2'} ?? 'Unknown Saree';
+                    $price = $saree->{'COL 4'} ?? 'Call for Price';
+                    $image = $saree->{'COL 6'}; 
+                    $category = $saree->{'COL 11'} ?? 'Heritage Collection';
+                    $sareeId = $saree->id ?? 0;
                 @endphp
 
+                {{-- Image check aur "Product Name" check dono lagaya hai placeholder hatane ke liye --}}
+                @if($image && $name != 'Product Name')
                 <div class="product-card">
                     <div class="img-box">
-                        <span class="wish-icon">♡</span>
-                        <img src="{{ asset('images/' . $image) }}" alt="{{ $name }}">
+                        {{-- Login Redirect for Wishlist --}}
+                        <a href="{{ auth()->check() ? route('wishlist.add', $sareeId) : route('login') }}" class="wish-link">
+                           <span class="wish-icon">♡</span>
+                        </a>
+                        <img src="{{ asset('images/sarees/' . $image) }}" alt="{{ $name }}">
                     </div>
                     <div class="product-meta">
                         <p class="category">{{ $category }}</p>
                         <h3>{{ $name }}</h3>
                         <p class="price">₹ {{ is_numeric($price) ? number_format($price) : $price }}</p>
-                        <button class="add-bag-btn" onclick="added('{{ addslashes($name) }}')">ADD TO BAG</button>
+                        
+                        {{-- Login Redirect for Cart --}}
+                        <a href="{{ auth()->check() ? route('cart.add', $sareeId) : route('login') }}" class="add-to-cart-link">
+                           ADD TO BAG
+                        </a>
                     </div>
                 </div>
+                @endif
             @empty
                 <div style="grid-column: span 3; text-align: center; padding: 100px;">
                     <p style="color: #888;">No sarees found in the collection at the moment.</p>
@@ -92,19 +108,7 @@
         </div>
     </div>
 
-    <div id="toast">Added to your bag! ✨</div>
-
     @include('layouts.footer')
 
-    <script>
-        function added(name) {
-            const toast = document.getElementById('toast');
-            toast.innerText = name + " added to your bag! ✨";
-            toast.style.bottom = "40px";
-            setTimeout(() => { 
-                toast.style.bottom = "-100px"; 
-            }, 3000);
-        }
-    </script>
 </body>
 </html>

@@ -95,27 +95,23 @@
             </div>
         </section>
 
-        <section class="about section-padding">
-            <div class="container about-wrapper">
-                <div class="about-image-api">
-                    <div class="api-blob"></div>
-                </div>
-                <div class="about-text">
-                    <div class="api-badge">
-                        <span class="dot"></span> Established 2024
-                    </div>
-                    <h2 class="section-title">Crafting <span class="accent-text">Legacies.</span></h2>
-                    <p class="api-description">
-                        Trinaari Fashions operates at the intersection of <strong>Traditional Artistry</strong> and <strong>Modern Silhouettes</strong>. Our protocol ensures every stitch reflects timeless elegance and sustainable luxury.
-                    </p>
-                    <div class="btn-group-api">
-                        <a href="{{ url('/our-story') }}" class="btn-api-primary">Read Our Story</a>
-                        <a href="{{ url('/documentation') }}" class="btn-api-secondary">Documentation</a>
-                    </div>
-                </div>
+       <section id="about-us" class="about section-padding">
+    <div class="container about-wrapper">
+        <div class="about-image-api">
+            <div class="api-blob"></div>
+        </div>
+        <div class="about-text">
+            <div class="api-badge">
+                <span class="dot"></span> Established 2024
             </div>
-        </section>
-
+            <h2 class="section-title">Crafting <span class="accent-text">Legacies.</span></h2>
+            <p class="api-description">
+                Trinaari Fashions operates at the intersection of <strong>Traditional Artistry</strong> and <strong>Modern Silhouettes</strong>. Our protocol ensures every stitch reflects timeless elegance and sustainable luxury.
+            </p>
+            <div class="btn-group-api"></div>
+        </div>
+    </div>
+</section>
         <section class="why-us section-padding">
             <div class="container">
                 <h2 class="section-title" style="text-align: center; margin-bottom: 40px;">Why Choose Trinaari?</h2>
