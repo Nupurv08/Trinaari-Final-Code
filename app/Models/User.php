@@ -12,6 +12,8 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+    public $timestamps = false;
+    
 
     /**
      * The attributes that are mass assignable.
@@ -22,8 +24,11 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',
+        'address',
+        'landmark',
+        'pincode',
     ];
-
     /**
      * The attributes that should be hidden for serialization.
      *
