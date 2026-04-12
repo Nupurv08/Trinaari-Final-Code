@@ -21,7 +21,6 @@
 
         .product-info { display: flex; align-items: center; gap: 25px; }
         
-        /* Image clickable link container */
         .wishlist-img-link { display: block; overflow: hidden; }
         .product-info img { width: 100px; height: 130px; object-fit: cover; border: 1px solid #f0f0f0; transition: 0.4s; display: block; }
         .product-info img:hover { transform: scale(1.05); }
@@ -36,13 +35,14 @@
         .btn-remove { color: #999; text-decoration: none; font-size: 0.7rem; letter-spacing: 1px; transition: 0.3s; background: none; border: none; cursor: pointer; text-transform: uppercase; padding: 0; border-bottom: 1px solid transparent; }
         .btn-remove:hover { color: #d9534f; border-bottom: 1px solid #d9534f; }
         
-        .btn-add-cart { 
+        .btn-add-cart-submit { 
             background: var(--primary); color: white; padding: 15px 35px; 
-            text-decoration: none; font-size: 0.75rem; letter-spacing: 2px;
+            border: none; outline: none; cursor: pointer;
+            font-size: 0.75rem; letter-spacing: 2px;
             font-weight: 600; text-transform: uppercase; transition: 0.3s;
-            border-radius: 0;
+            font-family: 'Montserrat', sans-serif;
         }
-        .btn-add-cart:hover { background: var(--gold); box-shadow: 0 10px 20px rgba(197, 160, 89, 0.2); }
+        .btn-add-cart-submit:hover { background: var(--gold); box-shadow: 0 10px 20px rgba(197, 160, 89, 0.2); }
 
         .empty-wishlist { text-align: center; padding: 100px 0; border: 1px dashed #eee; background: #fafafa; }
         .empty-wishlist p { color: #888; margin-bottom: 35px; font-size: 1.2rem; font-style: italic; font-family: 'Cormorant Garamond', serif; }
@@ -54,6 +54,33 @@
 
         #wishlist-toast { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: var(--primary); color: var(--gold); padding: 18px 40px; z-index: 9999; transition: 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-weight: 600; border: 1px solid var(--gold); text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 15px 40px rgba(0,0,0,0.15); }
         #wishlist-toast.show { top: 40px; }
+        /* Desktop Table Styles */
+    .wishlist-table { width: 100%; border-collapse: collapse; margin-top: 30px; }
+    .wishlist-table th { background: #fdfbf8; padding: 20px; text-align: left; color: #888; font-size: 0.75rem; letter-spacing: 2px; }
+    
+    /* Mobile Card Layout (Hidden by default) */
+    .wishlist-mobile-list { display: none; }
+
+    /* --- RESPONSIVE FIX --- */
+    @media (max-width: 768px) {
+        .wishlist-container { margin-top: 80px; }
+        .wishlist-header h1 { font-size: 2rem; }
+        .desktop-wishlist { display: none; } /* Table hide kardi */
+        .mobile-wishlist { display: block; } /* Card show kardiye */
+
+        .wishlist-card {
+            display: flex; gap: 15px; background: #fff; border: 1px solid #eee;
+            padding: 12px; margin-bottom: 15px; border-radius: 8px; align-items: center;
+        }
+        .wish-img { width: 90px; height: 120px; object-fit: cover; border-radius: 4px; }
+        .wish-info { flex: 1; }
+        .wish-info h4 { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: #073327; }
+        .price { color: #333; font-weight: 600; margin: 5px 0; }
+        
+        .wish-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .mobile-bag-btn { background: #073327; color: #fff; border: none; padding: 8px; font-size: 0.7rem; font-weight: 600; cursor: pointer; }
+        .mobile-remove-btn { background: none; border: none; color: #d9534f; font-size: 0.65rem; text-decoration: underline; padding: 0; text-align: left; }
+    }
     </style>
 </head>
 <body>
@@ -67,9 +94,12 @@
             <h1>Curated <span>Wishlist</span></h1>
         </div>
 
-        @php $wishlist = session('wishlist', []); @endphp
+        {{-- FIXED: Logic to prioritize controller data over session --}}
+        @php 
+            $displayWishlist = (isset($wishlist) && count($wishlist) > 0) ? $wishlist : session('wishlist', []); 
+        @endphp
 
-        @if(count($wishlist) > 0)
+        @if(count($displayWishlist) > 0)
             <table class="wishlist-table">
                 <thead>
                     <tr>
@@ -79,41 +109,47 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($wishlist as $id => $details)
+                    @foreach($displayWishlist as $uniqueKey => $details)
                         @php
-                            // Check if folder is stored in session, otherwise fallback to ID detection
-                            $folder = $details['folder'] ?? (str_starts_with($id, 'J') ? 'jewelleries' : 'sarees');
-                            $imagePath = asset('images/' . $folder . '/' . $details['image']);
+                            // Consistent folder naming and path
+                            $fName = ucfirst(strtolower($details['folder'] ?? 'Sarees'));
+                            $imagePath = asset('images/' . $fName . '/' . $details['image']);
+                            // In case of database, product_id is inside details, for session it might be the key
+                            $prodId = $details['product_id'] ?? $details['id'] ?? $uniqueKey;
                         @endphp
                         <tr>
                             <td>
                                 <div class="product-info">
-                                    {{-- Image is now clickable and routes to product details --}}
-                                    <a href="{{ route('product.show', $id) }}" class="wishlist-img-link">
+                                    <a href="{{ route('product.show', $prodId) }}" class="wishlist-img-link">
                                         <img src="{{ $imagePath }}" 
                                              onerror="this.src='{{ asset('images/2slide.webp') }}'" 
                                              alt="{{ $details['name'] }}">
                                     </a>
                                     <div class="product-details">
-                                        <a href="{{ route('product.show', $id) }}">
+                                        <a href="{{ route('product.show', $prodId) }}">
                                             <h4>{{ $details['name'] }}</h4>
                                         </a>
-                                        <small>{{ (strtolower($folder) == 'jewelleries') ? 'Fine Jewellery' : 'Heritage Saree' }}</small>
+                                        <small>{{ $details['category'] ?? 'Heritage Collection' }}</small>
                                     </div>
                                 </div>
                             </td>
                             <td>
                                 <span class="price">
-                                    ₹ {{ is_numeric($details['price']) ? number_format($details['price']) : $details['price'] }}
+                                    ₹ {{ number_format((float)$details['price']) }}
                                 </span>
                             </td>
                             <td>
                                 <div class="action-btns">
-                                    <a href="{{ route('cart.add', $id) }}" class="btn-add-cart">MOVE TO BAG</a>
+                                    <form action="{{ route('cart.add', $prodId) }}" method="POST" style="margin:0;">
+                                        @csrf
+                                        <input type="hidden" name="type" value="{{ strtolower($fName) }}">
+                                        <button type="submit" class="btn-add-cart-submit">MOVE TO BAG</button>
+                                    </form>
                                     
                                     <form action="{{ route('wishlist.remove') }}" method="POST" style="margin:0;">
                                         @csrf
-                                        <input type="hidden" name="id" value="{{ $id }}">
+                                        {{-- uniqueKey is database ID when logged in, or session key when guest --}}
+                                        <input type="hidden" name="id" value="{{ $uniqueKey }}">
                                         <button type="submit" class="btn-remove">REMOVE</button>
                                     </form>
                                 </div>
@@ -146,6 +182,7 @@
             
             @if(session('success')) notify("{{ session('success') }}"); @endif
             @if(session('info')) notify("{{ session('info') }}"); @endif
+            @if(session('error')) notify("{{ session('error') }}"); @endif
         });
     </script>
 

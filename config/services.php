@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | PhonePe Payment Gateway (Live Credentials)
+    |--------------------------------------------------------------------------
+    */
+    'phonepe' => [
+        'merchant_id'  => env('PHONEPE_MERCHANT_ID', 'SU2507071954501148452251'),
+        'salt_key'     => env('PHONEPE_SALT_KEY', '9c13914b-4f6f-48d5-8111-1d54f8e30ca8'),
+        'salt_index'   => env('PHONEPE_SALT_INDEX', 1),
+        'base_url'     => env('PHONEPE_BASE_URL', 'https://api.phonepe.com/apis/hermes'),
+    ],
+
 ];

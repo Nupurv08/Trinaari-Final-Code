@@ -2,22 +2,21 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\JewelleryController;
-use App\Http\Controllers\SareeController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\WishlistController;
-use App\Http\Controllers\SearchController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\PhonePeController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\NewPasswordController;
 
-// --- 1. Home Route (With Optimization) ---
+// --- 1. PUBLIC ROUTES ---
 Route::get('/', function () {
     try {
-        // Latest 4 Sarees - Mapping COLs to standard names
         $sarees_new = DB::table('sarees_1')->latest('created_at')->limit(4)->get()->map(function($item) {
-            $item->folder = 'sarees';
+            $item->folder = 'Sarees';
             $item->p_id = $item->{'COL 1'};
             $item->p_name = $item->{'COL 2'};
             $item->p_price = $item->{'COL 4'};
@@ -25,9 +24,8 @@ Route::get('/', function () {
             return $item;
         });
 
-        // Latest 4 Jewellery
         $jewel_new = DB::table('jewellery')->latest('created_at')->limit(4)->get()->map(function($item) {
-            $item->folder = 'jewelleries';
+            $item->folder = 'Jewelleries';
             $item->p_id = $item->ID;
             $item->p_name = $item->Product_Name;
             $item->p_price = $item->Selling_Price;
@@ -42,32 +40,47 @@ Route::get('/', function () {
     }
 })->name('home');
 
-// --- 2. Public Catalog Routes ---
-Route::get('/jewellery', [JewelleryController::class, 'index'])->name('category.jewellery');
-Route::get('/sarees', [SareeController::class, 'index'])->name('category.sarees');
-Route::get('/product/{id}', [JewelleryController::class, 'show'])->name('product.show');
+Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
+Route::get('/category/sarees', [ProductController::class, 'category'])->name('category.sarees')->defaults('type', 'sarees');
+Route::get('/category/jewellery', [ProductController::class, 'category'])->name('category.jewellery')->defaults('type', 'jewellery');
+Route::get('/whats-new', [ProductController::class, 'whatsNew'])->name('whats.new');
+Route::get('/search', [ProductController::class, 'search'])->name('search');
 
-// --- 3. Search & Discovery ---
-Route::get('/search', [SearchController::class, 'index'])->name('search');
-Route::get('/whats-new', [SearchController::class, 'whatsNew'])->name('whats.new');
+// Wishlist System (Inhe Bahar Rakha hai taaki Guest bhi use kar sakein)
+Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+Route::get('/wishlist/add/{id}', [WishlistController::class, 'add'])->name('wishlist.add');
+Route::post('/wishlist/remove', [WishlistController::class, 'remove'])->name('wishlist.remove');
 
-// --- 4. Cart (Public Access) ---
-Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-Route::post('/cart/add/{id}', [CartController::class, 'add'])->name('cart.add'); // POST is safer for adding
-Route::get('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+// Forgot Password
+Route::middleware('guest')->group(function () {
+    Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('reset-password', [NewPasswordController::class, 'store'])->name('password.update');
+});
 
-// --- 5. Policy Pages ---
+// Policies
 Route::view('/return-policy', 'return-policy')->name('return.policy');
 Route::view('/shipping-policy', 'shipping-policy')->name('shipping.policy');
 Route::view('/terms-and-condition', 'terms-and-condition')->name('terms.condition');
 
-// --- 6. Customer Account (Auth Protected) ---
-Route::middleware('auth')->group(function () {
+
+// --- 2. PROTECTED ROUTES (Auth Required) ---
+Route::middleware(['auth'])->group(function () {
     
-    // Orders & Checkout
+    // Cart System
+    Route::get('/my-cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/add/{id}', [CartController::class, 'add'])->name('cart.add'); 
+    Route::get('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+    Route::get('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
+
+    // Checkout
+    Route::get('/checkout', [CartController::class, 'checkout'])->name('checkout');
     Route::get('/my-orders', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
-    Route::post('/place-order', [CheckoutController::class, 'placeOrder'])->name('order.place');
+
+    // --- PhonePe Payment Routes ---
+    Route::post('/payment/initiate', [PhonePeController::class, 'initiatePayment'])->name('payment.execute');
+    Route::post('/payment/callback', [PhonePeController::class, 'handleCallback'])->name('payment.callback');
 
     // Profile Management
     Route::controller(ProfileController::class)->group(function () {
@@ -75,17 +88,10 @@ Route::middleware('auth')->group(function () {
         Route::patch('/profile', 'update')->name('profile.update');
         Route::delete('/profile', 'destroy')->name('profile.destroy');
     });
-
-    // Wishlist logic
-    Route::controller(WishlistController::class)->group(function () {
-        Route::get('/wishlist', 'index')->name('wishlist.index');
-        Route::get('/wishlist/add/{id}', 'add')->name('wishlist.add');
-        Route::post('/wishlist/remove', 'remove')->name('wishlist.remove');
-        Route::get('/wishlist/buy/{id}', 'buyNow')->name('wishlist.buy');
-    });
 });
 
-// --- 7. Admin Panel (Prefix Group) ---
+
+// --- 3. ADMIN PANEL ROUTES ---
 Route::prefix('admin')->group(function () {
     Route::get('/login', [AdminController::class, 'showLogin'])->name('admin.login');
     Route::post('/login', [AdminController::class, 'login'])->name('admin.login.submit');
@@ -97,7 +103,7 @@ Route::prefix('admin')->group(function () {
     Route::delete('/product/delete/{table}/{id}', [AdminController::class, 'deleteProduct'])->name('admin.product.delete');
 });
 
-// --- 8. System Helpers ---
+// Debug Helper
 Route::get('/debug-session-clear', function() {
     session()->forget(['cart', 'wishlist']);
     return "Trinaari Session Cleared Successfully!";

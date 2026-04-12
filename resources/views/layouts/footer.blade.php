@@ -13,9 +13,9 @@
                 Celebrating the timeless elegance of Indian heritage through handcrafted sarees and fine jewellery.
             </p>
             <div style="display: flex; gap: 15px;">
-                <a href="https://www.instagram.com/trinaari_fashions" target="_blank" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.instagram.com/trinaari_fashion_/" target="_blank" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
                 <a href="https://wa.me/919471160966" target="_blank" class="social-icon"><i class="fa-brands fa-whatsapp"></i></a>
-                <a href="https://www.facebook.com/trinaarifashions" target="_blank" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="https://www.facebook.com/profile.php?id=61576204234900" target="_blank" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
             </div>
         </div>
 

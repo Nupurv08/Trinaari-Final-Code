@@ -44,6 +44,49 @@
         
         .empty-cart { text-align: center; padding: 120px 0; }
         .empty-cart p { color: #888; font-size: 1.2rem; font-style: italic; }
+        .cart-mobile-list { display: none; }
+
+    /* --- RESPONSIVE FIX --- */
+    @media (max-width: 768px) {
+        /* 1. Hide the table on mobile */
+        .cart-table { display: none; }
+
+        /* 2. Show the mobile-friendly list */
+        .cart-mobile-list { display: block; margin-top: 20px; }
+
+        .cart-mobile-item {
+            display: flex;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .cart-mobile-img { width: 80px; height: 100px; object-fit: cover; border-radius: 5px; }
+
+        .cart-mobile-info { flex: 1; }
+        .cart-mobile-info h4 { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: #073327; }
+        .cart-mobile-info p { margin: 5px 0; font-size: 0.9rem; color: #c5a059; font-weight: 600; }
+        
+        .cart-mobile-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .qty-input {
+            width: 40px;
+            height: 30px;
+            text-align: center;
+            border: 1px solid #eee;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+        
+        /* Heading adjust for mobile */
+        .shopping-bag-header h1 { font-size: 2.5rem; text-align: center; }
+    }
     </style>
 </head>
 <body>

@@ -1,121 +1,105 @@
-<x-app-layout>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results | Trinaari Fashions</title>
+    
+    <link rel="stylesheet" href="{{ asset('style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
     <style>
-        /* Global Font Fix */
-        header, nav, body, .nav-link { font-family: 'Montserrat', sans-serif !important; }
+        :root { --dark-green: #003d2b; --gold: #c5a059; }
+        body { margin: 0; padding: 0; background-color: #fff; font-family: 'Montserrat', sans-serif; }
         
-        .search-page-container { padding: 40px 20px; max-width: 1200px; margin: 0 auto; min-height: 80vh; }
+        /* Navbar ke neeche space aur clean look */
+        .search-wrapper-main { padding-top: 140px; min-height: 80vh; padding-bottom: 80px; }
         
-        /* Dedicated Search Box for this page */
-        .inline-search-box {
-            max-width: 500px; margin: 0 auto 50px; position: relative;
-            display: flex; align-items: center; border-bottom: 2px solid #c5a059;
+        /* Search Header - Fixed Spacing without inline-bar */
+        .search-header { 
+            text-align: center; 
+            padding: 60px 0; 
+            background-color: #fdfbf8; 
+            margin-bottom: 60px; 
+            border-bottom: 1px solid #f2f2f2;
         }
-        .inline-search-box input {
-            width: 100%; border: none; padding: 10px; outline: none;
-            font-family: 'Montserrat', sans-serif; font-size: 1rem; background: transparent;
-        }
-        .inline-search-box button {
-            background: none; border: none; color: #003d2b; cursor: pointer; padding: 10px;
+        .search-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 3rem; color: var(--dark-green); margin: 0; text-transform: uppercase; letter-spacing: 3px; }
+        .query-text { color: var(--gold); font-style: italic; }
+
+        /* Grid System */
+        .results-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 40px 25px; 
+            max-width: 1240px; 
+            margin: 0 auto; 
+            padding: 0 20px;
         }
 
-        /* Product Cards */
-        .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
-        .p-card { background: #fff; border: 1px solid #f2f2f2; transition: 0.4s; text-align: center; overflow: hidden; }
-        .p-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.05); border-color: #c5a059; }
-        
-        /* Navbar Search Manual Fix */
-        #header-search-manual {
-            border: none; border-bottom: 1px solid #c5a059; width: 0; opacity: 0;
-            transition: 0.4s; outline: none; padding: 2px 5px;
+        .p-card { text-decoration: none; color: inherit; display: block; transition: 0.3s; }
+        .img-box { position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #f4f4f4; border-radius: 2px; }
+        .img-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease; }
+        .p-card:hover img { transform: scale(1.05); }
+
+        .p-details { padding: 15px 0; text-align: center; }
+        .p-cat-tag { font-size: 9px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 5px; }
+        .p-title-lux { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--dark-green); margin: 0 0 5px 0; font-weight: 600; }
+        .p-price-lux { font-size: 14px; color: #333; font-weight: 700; }
+
+        @media (max-width: 1024px) { .results-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 768px) { 
+            .search-wrapper-main { padding-top: 100px; }
+            .results-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 15px; } 
+            .search-header { padding: 40px 0; }
+            .search-header h1 { font-size: 2.2rem; }
         }
-        #header-search-manual.active { width: 180px; opacity: 1; }
     </style>
+</head>
+<body>
+    @include('layouts.header')
 
-    <div class="search-page-container">
-        <form action="{{ route('search') }}" method="GET" class="inline-search-box">
-            <input type="text" name="query" placeholder="Search again..." value="{{ $query }}">
-            <button type="submit"><i class="fas fa-search"></i></button>
-        </form>
+    <div class="search-wrapper-main">
+        <header class="search-header">
+            <span style="font-size: 10px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 10px;">Boutique Search</span>
+            <h1>Results for: <span class="query-text">"{{ $query }}"</span></h1>
+        </header>
 
-        <div style="text-align: center; margin-bottom: 40px;">
-            <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 3rem; color: #003d2b; margin: 0;">
-                Results for: <span style="color: #c5a059; font-style: italic;">"{{ $query }}"</span>
-            </h2>
-            <p style="color: #888; letter-spacing: 2px; text-transform: uppercase; font-size: 0.7rem; font-weight: 700; margin-top: 10px;">
-                TRINAARI CURATED {{ count($results) }} MASTERPIECES
-            </p>
-        </div>
-
-        <div class="results-grid">
+        <main class="results-grid">
             @forelse($results as $product)
-                <div class="p-card">
-                    <a href="{{ url('/product/' . $product['id']) }}" style="text-decoration: none; color: inherit;">
-                        <div style="height: 400px; overflow: hidden; background: #f9f9f9;">
-                            <img src="{{ asset('images/' . $product['folder'] . '/' . $product['image']) }}" 
-                                 style="width: 100%; height: 100%; object-fit: cover;"
-                                 onerror="this.src='https://placehold.co/400x500?text=Trinaari'">
-                        </div>
-                        <div style="padding: 20px;">
-                            <small style="color: #c5a059; font-size: 10px; letter-spacing: 2px; font-weight: 700;">{{ strtoupper($product['category']) }}</small>
-                            <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: #003d2b; margin: 8px 0;">{{ $product['name'] }}</h4>
-                            <p style="font-weight: 700; font-family: 'Montserrat', sans-serif;">₹{{ number_format((float)$product['price']) }}</p>
-                        </div>
-                    </a>
-                </div>
+                @php
+                    $isSaree = isset($product->{'COL 1'});
+                    
+                    $p_id    = $isSaree ? $product->{'COL 1'} : ($product->ID ?? $product->id);
+                    $p_name  = $isSaree ? $product->{'COL 2'} : ($product->Product_Name ?? $product->name);
+                    $p_price = $isSaree ? $product->{'COL 4'} : ($product->Selling_Price ?? $product->price);
+                    $p_img   = trim($isSaree ? $product->{'COL 6'} : ($product->Image_URL ?? $product->image));
+                    $p_folder = $isSaree ? 'Sarees' : 'Jewelleries';
+                    $p_cat   = $isSaree ? 'Saree' : 'Jewellery';
+                @endphp
+
+                <a href="{{ route('product.show', $p_id) }}" class="p-card">
+                    <div class="img-box">
+                        <img src="{{ asset('images/' . $p_folder . '/' . $p_img) }}" 
+                             onerror="this.src='{{ asset('images/slide.1.webp') }}'" 
+                             alt="{{ $p_name }}">
+                    </div>
+                    <div class="p-details">
+                        <span class="p-cat-tag">{{ $p_cat }}</span>
+                        <h3 class="p-title-lux">{{ $p_name }}</h3>
+                        <span class="p-price-lux">₹{{ is_numeric($p_price) ? number_format((float)$p_price) : $p_price }}</span>
+                    </div>
+                </a>
             @empty
-                <div style="grid-column: 1/-1; text-align: center; padding: 60px 0;">
-                    <p style="color: #999; font-family: 'Montserrat', sans-serif;">No products found matching your criteria.</p>
-                    <a href="{{ url('/') }}" style="color: #c5a059; font-weight: 700; text-decoration: none; border-bottom: 1px solid;">BROWSE COLLECTIONS</a>
+                <div style="grid-column: 1/-1; text-align: center; padding: 100px 0;">
+                    <i class="fa-regular fa-face-frown" style="font-size: 3rem; color: #eee; margin-bottom: 20px;"></i>
+                    <p style="color: #888; font-style: italic; margin-bottom: 25px; font-size: 1.1rem;">We couldn't find any masterpieces matching "{{ $query }}".</p>
+                    <a href="{{ url('/') }}" style="color: var(--dark-green); font-weight: 700; text-decoration: none; border: 1px solid var(--dark-green); padding: 12px 30px; font-size: 0.8rem; letter-spacing: 2px;">CONTINUE EXPLORING</a>
                 </div>
             @endforelse
-        </div>
+        </main>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Hum dhoondhenge kisi bhi button ko jiske andar search icon ho
-            const allButtons = document.querySelectorAll('header button, header a');
-            const allInputs = document.querySelectorAll('header input');
-            
-            let searchBtn = null;
-            let searchInput = null;
-
-            // Target search button
-            allButtons.forEach(btn => {
-                if(btn.innerHTML.includes('fa-search') || btn.innerText.toLowerCase().includes('search')) {
-                    searchBtn = btn;
-                }
-            });
-
-            // Target search input
-            allInputs.forEach(input => {
-                if(input.name === 'query' || input.placeholder.toLowerCase().includes('search')) {
-                    searchInput = input;
-                }
-            });
-
-            if (searchBtn && searchInput) {
-                searchInput.id = "header-search-manual"; // Force ID
-                
-                searchBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    if (searchInput.classList.contains('active')) {
-                        if (searchInput.value.trim() !== "") {
-                            searchInput.closest('form').submit();
-                        } else {
-                            searchInput.classList.remove('active');
-                        }
-                    } else {
-                        searchInput.classList.add('active');
-                        searchInput.focus();
-                    }
-                });
-            }
-        });
-    </script>
-
     @include('layouts.footer')
-</x-app-layout>
+</body>
+</html>

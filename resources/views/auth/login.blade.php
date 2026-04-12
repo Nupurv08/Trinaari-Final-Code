@@ -38,6 +38,52 @@
         .footer-links { text-align: center; font-size: 0.85rem; color: #666; }
         .footer-links a { color: var(--gold-text); text-decoration: none; font-weight: 600; }
         .back-boutique { display: block; text-align: center; margin-top: 40px; font-size: 0.8rem; color: #888; text-decoration: none; }
+         @media (max-width: 900px) {
+    body {
+        padding: 20px;
+        align-items: flex-start; /* Mobile par upar se start ho sake */
+    }
+
+    .login-card {
+        flex-direction: column; /* Side-by-side ki jagah ek ke niche ek */
+        width: 100%;
+        max-width: 450px; /* Mobile par card ki width control karne ke liye */
+        height: auto;
+    }
+
+    .login-visual {
+        padding: 40px 20px;
+    }
+
+    .login-visual h2 {
+        font-size: 2rem;
+    }
+
+    .login-form-area {
+        padding: 40px 30px;
+    }
+
+    .brand-logo-text {
+        text-align: center;
+        font-size: 1.5rem;
+    }
+
+    .form-title {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+}
+
+/* Chote mobile screens ke liye extra space fix */
+@media (max-width: 480px) {
+    .login-form-area {
+        padding: 30px 20px;
+    }
+    
+    .sign-in-btn {
+        padding: 15px;
+    }
+}
     </style>
 </head>
 <body>

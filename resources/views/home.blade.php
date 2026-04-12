@@ -104,33 +104,33 @@
 @include('layouts.header')
 
 <main>
-    <section class="hero-slider">
-        <div class="slides-container">
-            <div class="hero-slide active" style="background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('{{ asset('images/slide1.webp') }}');">
-                <div class="hero-content-wrapper">
-                    <span class="top-tag">TIMELESS ROYAL ELEGANCE</span>
-                    <h1 class="main-title">Where Tradition <br> Meets Grandeur.</h1>
-                    <a href="{{ route('whats.new') }}" class="hero-btn-outline">WHATS NEW</a>
-                </div>
-            </div>
-
-            <div class="hero-slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('{{ asset('images/2slide.webp') }}');">
-                <div class="hero-content-wrapper">
-                    <span class="top-tag">REDEFINING ETHNIC LUXURY</span>
-                    <h1 class="main-title">Crafting Legacies <br> In Every Stitch.</h1>
-                    <a href="{{ route('category.sarees') }}" class="hero-btn-outline">EXPLORE SAREES</a>
-                </div>
-            </div>
-
-            <div class="hero-slide" style="background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('{{ asset('images/slide3.webp') }}');">
-                <div class="hero-content-wrapper">
-                    <span class="top-tag">HANDCRAFTED HEIRLOOMS</span>
-                    <h1 class="main-title">Jewels That Tell <br> A Royal Story.</h1>
-                    <a href="{{ route('category.jewellery') }}" class="hero-btn-outline">DISCOVER JEWELLERY</a>
-                </div>
+   <section class="hero-slider">
+    <div class="slides-container">
+        <div class="hero-slide active" style="background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('{{ asset('images/slide.1.webp') }}');">
+            <div class="hero-content-wrapper">
+                <span class="top-tag">TIMELESS ROYAL ELEGANCE</span>
+                <h1 class="main-title">Where Tradition <br> Meets Grandeur.</h1>
+                <a href="{{ route('whats.new') }}" class="hero-btn-outline">WHATS NEW</a>
             </div>
         </div>
-    </section>
+
+        <div class="hero-slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('{{ asset('images/slide.2.webp') }}');">
+            <div class="hero-content-wrapper">
+                <span class="top-tag">REDEFINING ETHNIC LUXURY</span>
+                <h1 class="main-title">Crafting Legacies <br> In Every Stitch.</h1>
+                <a href="{{ route('category.sarees') }}" class="hero-btn-outline">EXPLORE SAREES</a>
+            </div>
+        </div>
+
+        <div class="hero-slide" style="background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('{{ asset('images/slide.3.webp') }}');">
+            <div class="hero-content-wrapper">
+                <span class="top-tag">HANDCRAFTED HEIRLOOMS</span>
+                <h1 class="main-title">Jewels That Tell <br> A Royal Story.</h1>
+                <a href="{{ route('category.jewellery') }}" class="hero-btn-outline">DISCOVER JEWELLERY</a>
+            </div>
+        </div>
+    </div>
+</section>
 
     <section class="categories-section">
         <div class="category-container">
@@ -160,7 +160,7 @@
 
                 <a href="{{ route('whats.new') }}" class="cat-card-premium">
                     <div class="cat-img-box">
-                        <img src="{{ asset('images/slide3.webp') }}" alt="Best Sellers">
+                        <img src="{{ asset('images/slide.1.webp') }}" alt="Best Sellers">
                         <div class="cat-overlay">
                             <h3 class="cat-title">Loved By All</h3>
                             <span class="cat-subtitle">SHOP OUR BEST SELLERS</span>
